@@ -1,7 +1,5 @@
 package com.roberto.orbit.basico;
 
-import java.io.File;
-
 import org.hipparchus.geometry.euclidean.threed.Vector3D;
 import org.orekit.frames.Frame;
 import org.orekit.frames.FramesFactory;
@@ -116,46 +114,6 @@ public class Ejemplo02OrbitaKepleriana {
 		System.out.printf("|r| = %.3f km%n", posicion.getNorm() / 1000.0);
 
 		System.out.printf("|v| = %.6f km/s%n", velocidad.getNorm() / 1000.0);
-	}
+	} // Fin de main
 
-	/**
-	 * Localiza el directorio orekit-data.
-	 *
-	 * Orden de búsqueda: 1. Primer argumento del programa. 2. Variable de entorno
-	 * OREKIT_DATA. 3. Directorio relativo ./orekit-data.
-	 */
-	private static File localizarOrekitData(String[] args) {
-
-		// 1. Argumento del programa
-		if (args.length > 0 && !args[0].isBlank()) {
-			return validarDirectorio(new File(args[0]), "argumento del programa");
-		}
-
-		// 2. Variable de entorno
-		String rutaEntorno = System.getenv("OREKIT_DATA");
-
-		if (rutaEntorno != null && !rutaEntorno.isBlank()) {
-			return validarDirectorio(new File(rutaEntorno), "variable de entorno OREKIT_DATA");
-		}
-
-		// 3. Ruta relativa al directorio de ejecución
-		return validarDirectorio(new File("orekit-data"), "directorio relativo");
-	}
-
-	/**
-	 * Verifica que la ruta exista y sea un directorio.
-	 */
-	private static File validarDirectorio(File directorio, String origen) {
-
-		if (!directorio.isDirectory()) {
-			throw new IllegalStateException("No existe el directorio de datos de Orekit." + System.lineSeparator()
-					+ "Origen comprobado: " + origen + System.lineSeparator() + "Ruta: " + directorio.getAbsolutePath()
-					+ System.lineSeparator() + System.lineSeparator() + "Puedes indicar la ruta mediante:"
-					+ System.lineSeparator() + "  1. El primer argumento del programa." + System.lineSeparator()
-					+ "  2. La variable de entorno OREKIT_DATA." + System.lineSeparator()
-					+ "  3. Una carpeta ./orekit-data.");
-		}
-
-		return directorio;
-	}
-}
+} // Fin de Ejemplo02OrbitaKepleriana
