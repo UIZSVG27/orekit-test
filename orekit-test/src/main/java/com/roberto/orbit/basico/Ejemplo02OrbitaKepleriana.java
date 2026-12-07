@@ -17,226 +17,145 @@ import com.roberto.orbit.util.OrekitConfig;
 
 public class Ejemplo02OrbitaKepleriana {
 
-    public static void main(String[] args) {
+	public static void main(String[] args) {
 
-        // ----------------------------------------------------
-        // 1. Inicialización de los datos de Orekit
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 1. Inicialización de los datos de Orekit
+		// ----------------------------------------------------
 
-    	OrekitConfig.inicializar();
-    	
-        // ----------------------------------------------------
-        // 2. Fecha y sistema de referencia
-        // ----------------------------------------------------
+		OrekitConfig.inicializar();
 
-        TimeScale utc = TimeScalesFactory.getUTC();
+		// ----------------------------------------------------
+		// 2. Fecha y sistema de referencia
+		// ----------------------------------------------------
 
-        AbsoluteDate fechaInicial = new AbsoluteDate(
-            2024, 1, 1,
-            12, 0, 0.0,
-            utc
-        );
+		TimeScale utc = TimeScalesFactory.getUTC();
 
-        Frame eme2000 = FramesFactory.getEME2000();
+		AbsoluteDate fechaInicial = new AbsoluteDate(2024, 1, 1, 12, 0, 0.0, utc);
 
-        // ----------------------------------------------------
-        // 3. Elementos keplerianos
-        // ----------------------------------------------------
+		Frame eme2000 = FramesFactory.getEME2000();
 
-        double a = 7_000_000.0;                  // semieje mayor, m
-        double e = 0.001;                        // excentricidad
-        double i = Math.toRadians(51.6);          // inclinación
-        double argumentoPerigeo = Math.toRadians(0.0);
-        double raan = Math.toRadians(0.0);
-        double anomaliaVerdadera = Math.toRadians(0.0);
+		// ----------------------------------------------------
+		// 3. Elementos keplerianos
+		// ----------------------------------------------------
 
-        // Parámetro gravitatorio terrestre, m³/s²
-        double mu = Constants.WGS84_EARTH_MU;
+		double a = 7_000_000.0; // semieje mayor, m
+		double e = 0.001; // excentricidad
+		double i = Math.toRadians(51.6); // inclinación
+		double argumentoPerigeo = Math.toRadians(0.0);
+		double raan = Math.toRadians(0.0);
+		double anomaliaVerdadera = Math.toRadians(0.0);
 
-        // ----------------------------------------------------
-        // 4. Creación de la órbita
-        // ----------------------------------------------------
+		// Parámetro gravitatorio terrestre, m³/s²
+		double mu = Constants.WGS84_EARTH_MU;
 
-        KeplerianOrbit orbita = new KeplerianOrbit(
-            a,
-            e,
-            i,
-            argumentoPerigeo,
-            raan,
-            anomaliaVerdadera,
-            PositionAngleType.TRUE,
-            eme2000,
-            fechaInicial,
-            mu
-        );
+		// ----------------------------------------------------
+		// 4. Creación de la órbita
+		// ----------------------------------------------------
 
-        // ----------------------------------------------------
-        // 5. Recuperar elementos orbitales
-        // ----------------------------------------------------
+		KeplerianOrbit orbita = new KeplerianOrbit(a, e, i, argumentoPerigeo, raan, anomaliaVerdadera,
+				PositionAngleType.TRUE, eme2000, fechaInicial, mu);
 
-        System.out.println();
-        System.out.println("ELEMENTOS ORBITALES");
-        System.out.println("-------------------");
+		// ----------------------------------------------------
+		// 5. Recuperar elementos orbitales
+		// ----------------------------------------------------
 
-        System.out.printf(
-            "Semieje mayor:         %.3f km%n",
-            orbita.getA() / 1000.0
-        );
+		System.out.println();
+		System.out.println("ELEMENTOS ORBITALES");
+		System.out.println("-------------------");
 
-        System.out.printf(
-            "Excentricidad:         %.8f%n",
-            orbita.getE()
-        );
+		System.out.printf("Semieje mayor:         %.3f km%n", orbita.getA() / 1000.0);
 
-        System.out.printf(
-            "Inclinación:           %.6f grados%n",
-            Math.toDegrees(orbita.getI())
-        );
+		System.out.printf("Excentricidad:         %.8f%n", orbita.getE());
 
-        System.out.printf(
-            "Argumento del perigeo: %.6f grados%n",
-            Math.toDegrees(orbita.getPerigeeArgument())
-        );
+		System.out.printf("Inclinación:           %.6f grados%n", Math.toDegrees(orbita.getI()));
 
-        System.out.printf(
-            "RAAN:                  %.6f grados%n",
-            Math.toDegrees(
-                orbita.getRightAscensionOfAscendingNode()
-            )
-        );
+		System.out.printf("Argumento del perigeo: %.6f grados%n", Math.toDegrees(orbita.getPerigeeArgument()));
 
-        System.out.printf(
-            "Anomalía verdadera:    %.6f grados%n",
-            Math.toDegrees(orbita.getTrueAnomaly())
-        );
+		System.out.printf("RAAN:                  %.6f grados%n",
+				Math.toDegrees(orbita.getRightAscensionOfAscendingNode()));
 
-        // ----------------------------------------------------
-        // 6. Magnitudes derivadas
-        // ----------------------------------------------------
+		System.out.printf("Anomalía verdadera:    %.6f grados%n", Math.toDegrees(orbita.getTrueAnomaly()));
 
-        double periodo = orbita.getKeplerianPeriod();
-        double movimientoMedio =
-            orbita.getKeplerianMeanMotion();
+		// ----------------------------------------------------
+		// 6. Magnitudes derivadas
+		// ----------------------------------------------------
 
-        System.out.println();
-        System.out.println("MAGNITUDES DERIVADAS");
-        System.out.println("--------------------");
+		double periodo = orbita.getKeplerianPeriod();
+		double movimientoMedio = orbita.getKeplerianMeanMotion();
 
-        System.out.printf(
-            "Periodo orbital:       %.3f s%n",
-            periodo
-        );
+		System.out.println();
+		System.out.println("MAGNITUDES DERIVADAS");
+		System.out.println("--------------------");
 
-        System.out.printf(
-            "Periodo orbital:       %.3f min%n",
-            periodo / 60.0
-        );
+		System.out.printf("Periodo orbital:       %.3f s%n", periodo);
 
-        System.out.printf(
-            "Movimiento medio:      %.10f rad/s%n",
-            movimientoMedio
-        );
+		System.out.printf("Periodo orbital:       %.3f min%n", periodo / 60.0);
 
-        // ----------------------------------------------------
-        // 7. Posición y velocidad
-        // ----------------------------------------------------
+		System.out.printf("Movimiento medio:      %.10f rad/s%n", movimientoMedio);
 
-        PVCoordinates pv = orbita.getPVCoordinates();
+		// ----------------------------------------------------
+		// 7. Posición y velocidad
+		// ----------------------------------------------------
 
-        Vector3D posicion = pv.getPosition();
-        Vector3D velocidad = pv.getVelocity();
+		PVCoordinates pv = orbita.getPVCoordinates();
 
-        System.out.println();
-        System.out.println("VECTOR DE ESTADO EN EME2000");
-        System.out.println("---------------------------");
+		Vector3D posicion = pv.getPosition();
+		Vector3D velocidad = pv.getVelocity();
 
-        System.out.printf(
-            "r = [%12.3f, %12.3f, %12.3f] km%n",
-            posicion.getX() / 1000.0,
-            posicion.getY() / 1000.0,
-            posicion.getZ() / 1000.0
-        );
+		System.out.println();
+		System.out.println("VECTOR DE ESTADO EN EME2000");
+		System.out.println("---------------------------");
 
-        System.out.printf(
-            "v = [%12.6f, %12.6f, %12.6f] km/s%n",
-            velocidad.getX() / 1000.0,
-            velocidad.getY() / 1000.0,
-            velocidad.getZ() / 1000.0
-        );
+		System.out.printf("r = [%12.3f, %12.3f, %12.3f] km%n", posicion.getX() / 1000.0, posicion.getY() / 1000.0,
+				posicion.getZ() / 1000.0);
 
-        System.out.printf(
-            "|r| = %.3f km%n",
-            posicion.getNorm() / 1000.0
-        );
+		System.out.printf("v = [%12.6f, %12.6f, %12.6f] km/s%n", velocidad.getX() / 1000.0, velocidad.getY() / 1000.0,
+				velocidad.getZ() / 1000.0);
 
-        System.out.printf(
-            "|v| = %.6f km/s%n",
-            velocidad.getNorm() / 1000.0
-        );
-    }
+		System.out.printf("|r| = %.3f km%n", posicion.getNorm() / 1000.0);
 
-    /**
-     * Localiza el directorio orekit-data.
-     *
-     * Orden de búsqueda:
-     * 1. Primer argumento del programa.
-     * 2. Variable de entorno OREKIT_DATA.
-     * 3. Directorio relativo ./orekit-data.
-     */
-    private static File localizarOrekitData(String[] args) {
+		System.out.printf("|v| = %.6f km/s%n", velocidad.getNorm() / 1000.0);
+	}
 
-        // 1. Argumento del programa
-        if (args.length > 0 && !args[0].isBlank()) {
-            return validarDirectorio(
-                new File(args[0]),
-                "argumento del programa"
-            );
-        }
+	/**
+	 * Localiza el directorio orekit-data.
+	 *
+	 * Orden de búsqueda: 1. Primer argumento del programa. 2. Variable de entorno
+	 * OREKIT_DATA. 3. Directorio relativo ./orekit-data.
+	 */
+	private static File localizarOrekitData(String[] args) {
 
-        // 2. Variable de entorno
-        String rutaEntorno = System.getenv("OREKIT_DATA");
+		// 1. Argumento del programa
+		if (args.length > 0 && !args[0].isBlank()) {
+			return validarDirectorio(new File(args[0]), "argumento del programa");
+		}
 
-        if (rutaEntorno != null && !rutaEntorno.isBlank()) {
-            return validarDirectorio(
-                new File(rutaEntorno),
-                "variable de entorno OREKIT_DATA"
-            );
-        }
+		// 2. Variable de entorno
+		String rutaEntorno = System.getenv("OREKIT_DATA");
 
-        // 3. Ruta relativa al directorio de ejecución
-        return validarDirectorio(
-            new File("orekit-data"),
-            "directorio relativo"
-        );
-    }
+		if (rutaEntorno != null && !rutaEntorno.isBlank()) {
+			return validarDirectorio(new File(rutaEntorno), "variable de entorno OREKIT_DATA");
+		}
 
-    /**
-     * Verifica que la ruta exista y sea un directorio.
-     */
-    private static File validarDirectorio(
-        File directorio,
-        String origen
-    ) {
+		// 3. Ruta relativa al directorio de ejecución
+		return validarDirectorio(new File("orekit-data"), "directorio relativo");
+	}
 
-        if (!directorio.isDirectory()) {
-            throw new IllegalStateException(
-                "No existe el directorio de datos de Orekit."
-                + System.lineSeparator()
-                + "Origen comprobado: " + origen
-                + System.lineSeparator()
-                + "Ruta: " + directorio.getAbsolutePath()
-                + System.lineSeparator()
-                + System.lineSeparator()
-                + "Puedes indicar la ruta mediante:"
-                + System.lineSeparator()
-                + "  1. El primer argumento del programa."
-                + System.lineSeparator()
-                + "  2. La variable de entorno OREKIT_DATA."
-                + System.lineSeparator()
-                + "  3. Una carpeta ./orekit-data."
-            );
-        }
+	/**
+	 * Verifica que la ruta exista y sea un directorio.
+	 */
+	private static File validarDirectorio(File directorio, String origen) {
 
-        return directorio;
-    }
+		if (!directorio.isDirectory()) {
+			throw new IllegalStateException("No existe el directorio de datos de Orekit." + System.lineSeparator()
+					+ "Origen comprobado: " + origen + System.lineSeparator() + "Ruta: " + directorio.getAbsolutePath()
+					+ System.lineSeparator() + System.lineSeparator() + "Puedes indicar la ruta mediante:"
+					+ System.lineSeparator() + "  1. El primer argumento del programa." + System.lineSeparator()
+					+ "  2. La variable de entorno OREKIT_DATA." + System.lineSeparator()
+					+ "  3. Una carpeta ./orekit-data.");
+		}
+
+		return directorio;
+	}
 }
