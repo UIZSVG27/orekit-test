@@ -17,133 +17,81 @@ import com.roberto.orbit.util.OrekitConfig;
 
 import org.hipparchus.geometry.euclidean.threed.Vector3D;
 
-
 public class Ejemplo07SeguimientoDesdeMadrid {
 
 	public static void main(String[] args) {
-		// TODO Auto-generated method stub
-		
-        // ----------------------------------------------------
-        // 1. Inicialización de Orekit
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 1. Inicialización de Orekit
+		// ----------------------------------------------------
 
-        OrekitConfig.inicializar();
+		OrekitConfig.inicializar();
 
-        // ----------------------------------------------------
-        // 2. Fecha
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 2. Fecha
+		// ----------------------------------------------------
 
-        TimeScale utc = TimeScalesFactory.getUTC();
+		TimeScale utc = TimeScalesFactory.getUTC();
 
-        AbsoluteDate fechaInicial = new AbsoluteDate(
-            2024, 1, 1,
-            12, 0, 0.0,
-            utc
-        );
+		AbsoluteDate fechaInicial = new AbsoluteDate(2024, 1, 1, 12, 0, 0.0, utc);
 
-        // ----------------------------------------------------
-        // 3. Sistemas de referencia
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 3. Sistemas de referencia
+		// ----------------------------------------------------
 
-        Frame eme2000 = FramesFactory.getEME2000();
+		Frame eme2000 = FramesFactory.getEME2000();
 
-        Frame itrf = FramesFactory.getITRF(
-            IERSConventions.IERS_2010,
-            true
-        );
+		Frame itrf = FramesFactory.getITRF(IERSConventions.IERS_2010, true);
 
-        // ----------------------------------------------------
-        // 4. Elementos orbitales
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 4. Elementos orbitales
+		// ----------------------------------------------------
 
-        double a = 7_000_000.0;
-        double e = 0.001;
-        double i = Math.toRadians(51.6);
+		double a = 7_000_000.0;
+		double e = 0.001;
+		double i = Math.toRadians(51.6);
 
-        double argumentoPerigeo = Math.toRadians(0.0);
-        double raan = Math.toRadians(0.0);
-        double anomaliaVerdadera = Math.toRadians(0.0);
+		double argumentoPerigeo = Math.toRadians(0.0);
+		double raan = Math.toRadians(0.0);
+		double anomaliaVerdadera = Math.toRadians(0.0);
 
-        double mu = Constants.WGS84_EARTH_MU;
+		double mu = Constants.WGS84_EARTH_MU;
 
-        // ----------------------------------------------------
-        // 5. Crear la órbita en EME2000
-        // ----------------------------------------------------
+		// ----------------------------------------------------
+		// 5. Crear la órbita en EME2000
+		// ----------------------------------------------------
 
-        KeplerianOrbit orbita = new KeplerianOrbit(
-            a,
-            e,
-            i,
-            argumentoPerigeo,
-            raan,
-            anomaliaVerdadera,
-            PositionAngleType.TRUE,
-            eme2000,
-            fechaInicial,
-            mu
-        );
+		KeplerianOrbit orbita = new KeplerianOrbit(a, e, i, argumentoPerigeo, raan, anomaliaVerdadera,
+				PositionAngleType.TRUE, eme2000, fechaInicial, mu);
 
-        OneAxisEllipsoid tierra =
-        	    new OneAxisEllipsoid(
-        	        Constants.WGS84_EARTH_EQUATORIAL_RADIUS,
-        	        Constants.WGS84_EARTH_FLATTENING,
-        	        itrf);
-        
-        GeodeticPoint madrid = new GeodeticPoint(
-        	    Math.toRadians(40.4168),   // latitud
-        	    Math.toRadians(-3.7038),   // longitud
-        	    667.0                      // altura en metros
-        	);
-        
-        TopocentricFrame madridFrame =
-        	    new TopocentricFrame(
-        	        tierra,
-        	        madrid,
-        	        "Madrid"
-        	    );
-        
-        Vector3D posicion = orbita.getPVCoordinates().getPosition();
-        
+		OneAxisEllipsoid tierra = new OneAxisEllipsoid(Constants.WGS84_EARTH_EQUATORIAL_RADIUS,
+				Constants.WGS84_EARTH_FLATTENING, itrf);
 
-        double azimut = madridFrame.getAzimuth(
-        	    posicion,
-        	    eme2000,
-        	    fechaInicial
-        	);
+		GeodeticPoint madrid = new GeodeticPoint(Math.toRadians(40.4168), // latitud
+				Math.toRadians(-3.7038), // longitud
+				667.0 // altura en metros
+		);
 
-        	double elevacion = madridFrame.getElevation(
-        	    posicion,
-        	    eme2000,
-        	    fechaInicial
-        	);
+		TopocentricFrame madridFrame = new TopocentricFrame(tierra, madrid, "Madrid");
 
-        	double distancia = madridFrame.getRange(
-        	    posicion,
-        	    eme2000,
-        	    fechaInicial
-        	);
-        	
-        	//////////////////////////////////
-        	System.out.println();
-        	System.out.println("OBSERVACIÓN DESDE MADRID");
-        	System.out.println("------------------------");
+		Vector3D posicion = orbita.getPVCoordinates().getPosition();
 
-        	System.out.printf(
-        	    "Azimut:    %.3f grados%n",
-        	    Math.toDegrees(azimut)
-        	);
+		double azimut    = madridFrame.getAzimuth(posicion, eme2000, fechaInicial);
 
-        	System.out.printf(
-        	    "Elevación: %.3f grados%n",
-        	    Math.toDegrees(elevacion)
-        	);
+		double elevacion = madridFrame.getElevation(posicion, eme2000, fechaInicial);
 
-        	System.out.printf(
-        	    "Distancia: %.3f km%n",
-        	    distancia / 1000.0
-        	);
-        	
-        
+		double distancia = madridFrame.getRange(posicion, eme2000, fechaInicial);
+
+		//////////////////////////////////
+		System.out.println();
+		System.out.println("OBSERVACIÓN DESDE MADRID");
+		System.out.println("------------------------");
+
+		System.out.printf("Azimut:    %.3f grados%n", Math.toDegrees(azimut));
+
+		System.out.printf("Elevación: %.3f grados%n", Math.toDegrees(elevacion));
+
+		System.out.printf("Distancia: %.3f km%n", distancia / 1000.0);
+
 	}
 
 }
