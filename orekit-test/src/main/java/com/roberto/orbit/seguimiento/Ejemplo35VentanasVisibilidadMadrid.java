@@ -1,5 +1,8 @@
 package com.roberto.orbit.seguimiento;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -99,7 +102,11 @@ public class Ejemplo35VentanasVisibilidadMadrid {
 		// 9. DETECTOR DE ELEVACIÓN
 		// ----------------------------------------------------
 
-		ElevationDetector detector = new ElevationDetector(madridFrame).withConstantElevation(0.0);
+		ElevationDetector detector = new ElevationDetector(madridFrame)
+		        .withConstantElevation(Math.toRadians(5.0))
+		        .withMaxCheck(60.0);
+		
+		//Por encima o por debajo de 5º no se considera válido
 		
 		// ----------------------------------------------------
 		// 10. IDENTIFICACION DE AOS Y LOS
@@ -110,13 +117,17 @@ public class Ejemplo35VentanasVisibilidadMadrid {
 		List<AbsoluteDate> fechasLOS = new ArrayList<>();
 
 		detector = detector.withHandler((estado, evento, increasing) -> {
-
+			double azimutEvento = madridFrame.getAzimuth(
+			        estado.getPVCoordinates().getPosition(),
+			        estado.getFrame(),
+			        estado.getDate());
+			
 			if (increasing) {
 				fechasAOS.add(estado.getDate());
-				System.out.println("AOS: " + estado.getDate());
+				System.out.printf("AOS: %s - Azimut: %.2f grados%n",estado.getDate(), Math.toDegrees(azimutEvento));
 			} else {
 				fechasLOS.add(estado.getDate());
-				System.out.println("LOS: " + estado.getDate());
+				System.out.printf("LOS: %s - Azimut: %.2f grados%n",estado.getDate(), Math.toDegrees(azimutEvento));
 			}
 
 			return Action.CONTINUE;
@@ -139,6 +150,8 @@ public class Ejemplo35VentanasVisibilidadMadrid {
 		// ----------------------------------------------------
 		double tiempoTotal = 0.0; //Inicialización
 		double elevacionMaximaGlobal = Double.NEGATIVE_INFINITY;
+		List<String> lineasCSV = new ArrayList<>();
+		lineasCSV.add("Paso;AOS_UTC;LOS_UTC;Duracion_min;Elevacion_max_grados");
 		for (int indicePaso = 0; indicePaso < fechasAOS.size(); indicePaso++) {
 
 		    AbsoluteDate aos       = fechasAOS.get(indicePaso);
@@ -158,9 +171,27 @@ public class Ejemplo35VentanasVisibilidadMadrid {
 		    System.out.printf("Paso %d: %.2f minutos - Elevacion maxima: %.2f grados%n",
 		            indicePaso + 1, duracion / 60.0, Math.toDegrees(elevacionMaxima));//+1 porque se empieza en 0
 	        elevacionMaximaGlobal = Math.max(elevacionMaximaGlobal, elevacionMaxima);
-	        
+	        // Se inserta en la lista para el CSV
+	        String linea = String.format(
+	        	    "%d;%s;%s;%.2f;%.2f",
+	        	    indicePaso + 1,
+	        	    aos,
+	        	    los,
+	        	    duracion / 60.0,
+	        	    Math.toDegrees(elevacionMaxima)
+	        	);
+
+	        	lineasCSV.add(linea);
+	        	// Se inserta en la lista para el CSV
 	    
 		}//for exterior
+		System.out.println("Numero de lineas CSV: " + lineasCSV.size());// Número de líneas
+		Path rutaCSV = Path.of("contactos_madrid.csv");
+		try {
+		    Files.write(rutaCSV, lineasCSV);
+		} catch (IOException error) {
+		    System.out.println("Error al escribir CSV: " + error.getMessage());
+		}
 		System.out.printf("Tiempo total de contacto: %.2f minutos%n",tiempoTotal / 60.0);
 		System.out.printf("Elevacion maxima global: %.2f grados%n",
 		        Math.toDegrees(elevacionMaximaGlobal));
